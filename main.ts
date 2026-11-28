@@ -402,7 +402,7 @@ function filteredData(samples: Uint8Array, width: number, height: number, bpp: n
       else if (choice === 'pairs') cost = pairsCount(trials[t].subarray(1), seen, ++stamp);
       else {
         const before = out.subarray(Math.max(0, at - 32768), at);
-        cost = deflateSync(trials[t], before.length === 0 ? { level: 4, memLevel: 9 } : { level: 4, memLevel: 9, dictionary: before }).length;
+        cost = deflateSync(trials[t], before.length === 0 ? { level: 6, memLevel: 9 } : { level: 6, memLevel: 9, dictionary: before }).length;
       }
       if (cost < best) {
         best = cost;
@@ -505,8 +505,13 @@ function encodeImage(rgba: Uint8Array, width: number, height: number): Uint8Arra
   const bruteData = filteredData(winner.form.samples, width, height, winner.form.bpp, 'brute');
   const bruteTotal = deflateSync(bruteData, SCREEN_OPTS).length + chunkOverhead(winner.form);
   const finalists: Screened[] = [winner, { form: winner.form, data: bruteData, total: bruteTotal }];
-  // Also carry the runner-up screened stream into the final comparison.
-  if (screened.length > 1 && screened[1].total < winner.total * 1.05) finalists.push(screened[1]);
+  // Also carry close runner-up screened streams into the final comparison.
+  for (const s of screened) {
+    if (finalists.length >= 4) break;
+    if (s.total > winner.total * 1.1) break;
+    if (finalists.some((f) => f.data === s.data)) continue;
+    finalists.push(s);
+  }
 
   // Final compression: try the strongest zlib settings on each finalist
   // stream and keep the smallest complete file.

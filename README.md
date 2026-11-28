@@ -16,4 +16,4 @@ A lossless PNG re-encoder for make.fun's [Squeeze screenshots into the smallest 
 node main.ts
 ```
 
-It reads `/input/<id>/image.png` for each instance directory and writes `/output/<id>/image.png`, creating the output directories itself. On the kit's practice set it scores 705,347 of 1,000,000, answering all 8 instances exactly, in about 25 seconds on one CPU — inside the 60-second wall budget for the whole set. Two runs write byte-identical output.
+It reads `/input/<id>/image.png` for each instance directory and writes `/output/<id>/image.png`, creating the output directories itself. On the kit's practice set it scores 705,501 of 1,000,000, answering all 8 instances exactly, in about 28 seconds on one CPU — inside the 60-second wall budget for the whole set. Two runs write byte-identical output.
